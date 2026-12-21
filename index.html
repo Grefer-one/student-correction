@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14213d">
+<title>نظام تصحيح أوراق التلاميذ</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#172033;--muted:#687386;--line:#e1e7f0;--blue:#2457c5;--green:#16834a;--amber:#a96700;--red:#bd352b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:#14213d;color:#fff;padding:22px max(18px,calc((100% - 1080px)/2))}
+header h1{font-size:22px;margin:0 0 7px}header p{margin:0;color:#d8e1f1;font-size:13px}
+main{max-width:1080px;margin:22px auto;padding:0 15px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
+button{border:0;border-radius:9px;padding:11px 15px;background:var(--blue);color:#fff;font:inherit;cursor:pointer}
+button.secondary{background:#e9eef8;color:#1c376f}button.danger{background:#fff0ee;color:var(--red)}button:disabled{opacity:.45;cursor:not-allowed}
+.panel,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 14px}h3{font-size:15px;margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccd5e2;border-radius:9px;font:inherit;background:white;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.muted{color:var(--muted);font-size:13px}
+.pill{display:inline-block;padding:4px 9px;border-radius:20px;font-size:12px;background:#edf1f7;color:#344054}.ok{background:#e8f7ee;color:var(--green)}.warn{background:#fff4df;color:var(--amber)}.bad{background:#ffedeb;color:var(--red)}
+.upload{border:1.5px dashed #aebbd0;border-radius:12px;padding:15px;background:#fafcff}
+.preview{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.preview img{width:130px;height:155px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#f8f8f8}
+.blueDot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2675e8;vertical-align:middle;margin-left:5px}.hidden{display:none!important}.studentrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.notice{background:#fff8e8;border:1px solid #f2dfb5;padding:12px;border-radius:10px;font-size:13px;line-height:1.8}
+.metric{font-size:25px;font-weight:bold}.score{font-size:24px;font-weight:bold;color:var(--green)}.reviewrow{background:#fff8e8}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:right}th{background:#f7f9fc}
+.cameraBox{position:fixed;inset:0;background:#07101feF;z-index:10;display:flex;align-items:center;justify-content:center;padding:14px}
+.cameraCard{background:white;border-radius:15px;padding:15px;width:min(680px,100%);max-height:95vh;overflow:auto}
+video{width:100%;max-height:60vh;object-fit:contain;background:#111;border-radius:10px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+@media(max-width:600px){header h1{font-size:19px}.panel{padding:13px}button{padding:10px 12px}}
+@media print{
+ body{background:#fff!important;color:#000!important}
+ header,.tabs,#entry,#batch,#settings,.actions,footer,.cameraBox{display:none!important}
+ main{max-width:none;margin:0;padding:0}
+ #results{display:block!important;border:0!important;padding:0!important;margin:0!important}
+ #results .grid{display:none!important}
+ #results .notice{display:none!important}
+ #resultList{display:none!important}
+ #printSummary{display:block!important}
+ #printSummary table{font-size:12px}
+ #printSummary th,#printSummary td{border:1px solid #777!important;padding:7px}
+ .studentrow{break-inside:avoid;border-bottom:1px solid #999!important}
+ .pill{border:1px solid #777!important;background:#fff!important;color:#000!important}
+}
+</style></head>
+<body>
+<header><h1>نظام تصحيح أوراق التلاميذ</h1><p>المفعول المطلق · الخامس ابتدائي · نسخة تجريبية بالكاميرا</p></header>
+<main>
+<div class="tabs">
+<button class="tab" data-tab="entry">إدخال الأوراق</button>
+<button class="tab secondary" data-tab="batch">مراجعة المجموعة</button>
+<button class="tab secondary" data-tab="results">النتائج</button>
+<button class="tab secondary" data-tab="settings">إعداد القسم</button>
+</div>
+<section id="entry" class="panel">
+<h2>إضافة أوراق تلميذ</h2>
+<div class="grid">
+<div><label>اختيار التلميذ</label><select id="studentSelect"></select><div id="updateHint" class="muted hidden" style="margin-top:7px"><span class="blueDot"></span> تم تحديث بيانات التلميذ الحالي</div></div>
+<div><label>حالة الورقة</label><div id="currentStatus" class="pill warn">لم تُرفع الصور بعد</div></div>
+</div>
+<div class="grid" style="margin-top:14px">
+<div class="upload"><h3>ورقة OMR</h3><p class="muted">صوّر الورقة الوحيدة كاملة، مع ظهور المربعات السوداء الأربعة بوضوح.</p><button onclick="openCamera('front')">فتح الكاميرا وتصوير الورقة</button><label style="margin-top:12px">أو اختيار صورة من الجهاز</label><input id="frontFile" type="file" accept="image/*"></div>
+</div>
+<div class="actions"><button type="button" class="secondary" onclick="openCamera('extra')">إضافة صفحة أخرى بالكاميرا</button><label class="secondary" style="display:inline-block;padding:10px 13px;border-radius:9px;cursor:pointer">إضافة صفحات من الجهاز<input id="extraFiles" type="file" accept="image/*" multiple hidden></label></div>
+<div class="preview" id="previewList"><div><div class="muted">معاينة صفحة OMR الأساسية</div><img id="frontPreview" alt="لا توجد صورة"></div></div>
+<p class="muted">الصفحة الأولى هي ورقة OMR التي يقرأها محرك التصحيح حالياً. الصفحات الإضافية تُحفظ مع التلميذ كمرفقات، ولا تدخل في التصحيح الآلي إلى أن نحدد لها نموذج قراءة.</p>
+<div class="actions"><button id="saveStudent">حفظ الورقة والانتقال للتلميذ التالي</button><button class="secondary" id="clearCurrent">مسح الصورة المختارة</button></div>
+<p class="muted">تُحفظ صورة ورقة OMR والنتائج محلياً داخل المتصفح على هذا الجهاز. تكفي صفحة OMR واحدة للتصحيح الحالي، ويمكن إرفاق صفحات إضافية عند الحاجة.</p>
+</section>
+<section id="batch" class="panel hidden">
+<h2>مراجعة أوراق المجموعة</h2><div class="notice">يقرأ المحرك ورقة OMR ذات الصفحة الواحدة من صورة الوجه الأمامي. سيحاول تحديد المربعات المرجعية الأربعة وتصحيح المنظور، ثم قراءة الدوائر. أي ورقة لا يمكن ضبطها أو تحتوي إجابات ملتبسة ستُحال للمراجعة.</div>
+<div id="batchList"></div><div class="actions"><button id="startCorrection">تصحيح أوراق المجموعة</button></div><div id="batchMessage" class="muted"></div>
+</section>
+<section id="results" class="panel hidden">
+<h2>النتائج والتقارير</h2><div class="grid">
+<div class="card"><div class="muted">عدد التلاميذ</div><div class="metric" id="countAll">0</div></div>
+<div class="card"><div class="muted">أوراق مكتملة الصور</div><div class="metric" id="countComplete">0</div></div>
+<div class="card"><div class="muted">تحتاج إلى استكمال</div><div class="metric" id="countMissing">0</div></div>
+</div>
+<div class="notice">يعتمد المحرك على المربعات السوداء الأربعة وإحداثيات الدوائر في ورقة OMR بحجم A4. لا يمنح نقاطاً للأسئلة الفارغة أو متعددة التظليل أو غير الواضحة؛ بل يحيلها إلى المراجعة. يلزم اختبار الصور الواقعية قبل اعتماد النتائج رسمياً.</div>
+<div class="actions"><button id="exportCsv">تصدير النتائج CSV</button><button class="secondary" id="printReport">طباعة النتائج</button></div><div id="resultList"></div><div id="printSummary" class="hidden"></div>
+</section>
+<section id="settings" class="panel hidden">
+<h2>إعداد القسم</h2><label>أسماء التلاميذ (اسم في كل سطر)</label><textarea id="roster" rows="8" placeholder="اكتب اسم كل تلميذ في سطر"></textarea>
+<div class="actions"><button id="saveRoster">حفظ لائحة القسم</button></div>
+<h3 style="margin-top:20px">مفتاح التصحيح المستخرج من الورقة</h3>
+<table><thead><tr><th>السؤال</th><th>الإجابة</th><th>النقطة</th></tr></thead><tbody id="keyTable"></tbody></table>
+</section>
+<footer>نسخة تجريبية محلية · استخدم HTTPS للسماح للمتصفح بالوصول إلى الكاميرا.</footer>
+</main>
+<div id="cameraModal" class="cameraBox hidden">
+<div class="cameraCard"><h2 id="cameraTitle">التقاط صورة</h2><video id="video" autoplay muted playsinline></video>
+<div class="actions"><button id="takePhoto" disabled>انتظر جاهزية الكاميرا</button><button class="secondary" id="switchCamera">تبديل الكاميرا</button><button class="danger" id="closeCamera">إغلاق</button></div>
+<p class="muted">وجّه الكاميرا إلى الورقة كاملة، واجعلها مستوية وفي إضاءة جيدة.</p></div></div>
+<script>
+const answerKey={1:['ب',2],2:['ج',2],3:['أ',.5],4:['ج',.5],5:['ب',.5],6:['أ',.5],7:['ج',.5],8:['أ',.5],9:['ب',.5],10:['ب',.5],11:['د',.5],12:['أ',.5],13:['ج',.5],14:['د',.5]};
+const $=id=>document.getElementById(id);let roster=JSON.parse(localStorage.getItem('omr_roster')||'[]'),selected='0',stream=null,cameraSide='front',facing='environment',pending={front:null,pages:[]};
+const DB='studentSheetsDB',STORE='sheets';
+function dbOpen(){return new Promise((resolve,reject)=>{let r=indexedDB.open(DB,2);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE)};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function dbSet(k,v){let d=await dbOpen();return new Promise((res,rej)=>{let t=d.transaction(STORE,'readwrite');t.objectStore(STORE).put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+async function dbGet(k){let d=await dbOpen();return new Promise((res,rej)=>{let r=d.transaction(STORE).objectStore(STORE).get(k);r.onsuccess=()=>res(r.result||{});r.onerror=()=>rej(r.error)})}
+async function dbAll(){let d=await dbOpen();return new Promise((res,rej)=>{let r=d.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderSelect(){let s=$('studentSelect');s.innerHTML='';roster.forEach((n,i)=>{let o=document.createElement('option');o.value=''+i;o.textContent=String(i+1).padStart(3,'0')+' — '+n;s.append(o)});if(roster.length){if(+selected>=roster.length)selected='0';s.value=selected;loadCurrent()}else s.innerHTML='<option>أضف أسماء التلاميذ من إعداد القسم أولاً</option>'}
+async function loadCurrent(){selected=$('studentSelect').value;let r=await dbGet(selected);pending.front=r.front||null;pending.pages=Array.isArray(r.pages)?r.pages:[];showPreviews();$('updateHint').classList.toggle('hidden',!r.updated);$('currentStatus').textContent=pending.front?`ورقة OMR جاهزة · ${(pending.pages||[]).length+1} صفحة محفوظة`:'لم تُرفع ورقة OMR بعد';$('currentStatus').className='pill '+(pending.front?'ok':'warn')}
+function showPreviews(){
+ const host=$('previewList');host.innerHTML='';
+ const all=[...(pending.front?[{blob:pending.front,label:'صفحة OMR الأساسية'}]:[]),...(pending.pages||[]).map((blob,i)=>({blob,label:'صفحة إضافية '+(i+1)}))];
+ if(!all.length){host.innerHTML='<span class="muted">لم تتم إضافة صور بعد.</span>';return}
+ all.forEach((item,i)=>{const box=document.createElement('div'),lab=document.createElement('div'),img=document.createElement('img');lab.className='muted';lab.textContent=item.label;img.alt=item.label;img.src=URL.createObjectURL(item.blob);box.append(lab,img);if(i>0){const del=document.createElement('button');del.className='danger';del.textContent='حذف';del.style.marginTop='6px';del.onclick=()=>{pending.pages.splice(i-1,1);showPreviews();loadStatusOnly()};box.append(del)}host.append(box)});
+}
+async function waitForVideoReady(video){
+ if(video.videoWidth>0 && video.videoHeight>0) return;
+ await new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>{cleanup();reject(new Error('لم تصل بيانات الصورة من الكاميرا بعد.'))},10000);
+  const ready=()=>{if(video.videoWidth>0&&video.videoHeight>0){cleanup();resolve()}};
+  const cleanup=()=>{clearTimeout(timer);video.removeEventListener('loadedmetadata',ready);video.removeEventListener('canplay',ready)};
+  video.addEventListener('loadedmetadata',ready);video.addEventListener('canplay',ready);
+ });
+}
+async function startCameraStream(){
+ if(!navigator.mediaDevices?.getUserMedia) throw new Error('المتصفح لا يتيح الوصول إلى الكاميرا. افتح الرابط عبر HTTPS باستخدام Chrome.');
+ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}},audio:false});
+ const video=$('video');video.muted=true;video.srcObject=stream;
+ await waitForVideoReady(video);await video.play();
+ $('takePhoto').disabled=false;$('takePhoto').textContent='التقاط الصورة';
+}
+async function openCamera(side){
+ cameraSide=side;$('cameraTitle').textContent='تصوير ورقة OMR';
+ $('takePhoto').disabled=true;$('takePhoto').textContent='انتظر جاهزية الكاميرا';$('cameraModal').classList.remove('hidden');
+ try{await startCameraStream()}
+ catch(e){stopCamera();alert('تعذر تجهيز الصورة. تحقق من إذن الكاميرا ثم أعد المحاولة.\\n'+e.message)}
+}
+function stopCamera(){
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ $('video').pause();$('video').srcObject=null;$('takePhoto').disabled=true;$('takePhoto').textContent='انتظر جاهزية الكاميرا';
+ $('cameraModal').classList.add('hidden')
+}
+$('takePhoto').onclick=async()=>{
+ const v=$('video');
+ try{
+  await waitForVideoReady(v);
+  if(!v.videoWidth||!v.videoHeight) throw new Error('أبعاد الصورة غير متاحة. أعد فتح الكاميرا وانتظر ظهور الصورة.');
+  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
+  const ctx=c.getContext('2d');ctx.drawImage(v,0,0,c.width,c.height);
+  const blob=await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error('فشل إنشاء ملف الصورة.')), 'image/jpeg',.9));
+  if(!blob.size) throw new Error('الصورة الناتجة فارغة.');
+  if(cameraSide==='extra')pending.pages.push(blob);else pending.front=blob;showPreviews();stopCamera();loadStatusOnly();
+ }catch(e){alert('لم يتم التقاط الصورة: '+e.message)}
+};
+$('switchCamera').onclick=async()=>{
+ facing=facing==='environment'?'user':'environment';
+ if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+ $('takePhoto').disabled=true;$('takePhoto').textContent='انتظر جاهزية الكاميرا';
+ try{await startCameraStream()}catch(e){alert('تعذر تبديل الكاميرا: '+e.message)}
+};
+$('closeCamera').onclick=stopCamera;
+function loadStatusOnly(){
+ const count=(pending.front?1:0)+(pending.pages||[]).length;
+ $('currentStatus').textContent=pending.front?`ورقة OMR جاهزة · ${count} صفحة محفوظة`:'لم تُرفع ورقة OMR بعد';
+ $('currentStatus').className='pill '+(pending.front?'ok':'warn');
+ $('updateHint').innerHTML='<span class="blueDot"></span> تم تحديث بيانات التلميذ الحالي';
+ $('updateHint').classList.toggle('hidden',!pending.front&&!count);
+}
+async function fileBlob(f){return f?f:null}
+$('studentSelect').onchange=()=>loadCurrent();
+$('frontFile').onchange=async e=>{pending.front=await fileBlob(e.target.files[0]);showPreviews();loadStatusOnly()};
+$('extraFiles').onchange=e=>{pending.pages.push(...Array.from(e.target.files||[]));showPreviews();loadStatusOnly();e.target.value='';};
+$('saveStudent').onclick=async()=>{if(!roster.length||selected===''){alert('أدخل لائحة القسم أولاً');return}if(!pending.front){alert('التقط أو اختر صورة ورقة OMR أولاً');return}let old=await dbGet(selected);await dbSet(selected,{...old,name:roster[+selected],front:pending.front,pages:pending.pages||[],updated:new Date().toISOString()});let n=+selected+1;if(n<roster.length)selected=''+n;renderSelect();$('frontFile').value='';$('extraFiles').value='';await renderAll();alert('حُفظت ورقة التلميذ. يمكنك متابعة التلميذ التالي.');};
+$('clearCurrent').onclick=()=>{pending={front:null,pages:[]};$('frontFile').value='';$('extraFiles').value='';showPreviews();loadStatusOnly()};
+$('saveRoster').onclick=()=>{roster=$('roster').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);localStorage.setItem('omr_roster',JSON.stringify(roster));selected='0';renderSelect();renderAll();alert('تم حفظ لائحة القسم.');};
+function renderKey(){$('keyTable').innerHTML=Object.entries(answerKey).map(([q,v])=>`<tr><td>${q}</td><td>${v[0]}</td><td>${v[1]}</td></tr>`).join('')}
+
+const OMR={
+ pageW:210,pageH:297,markerSize:8,
+ markers:{tl:[16,16],tr:[194,16],br:[194,281],bl:[16,281]},
+ bubbles:[
+{"question":1,"choice":"أ","cx_mm":135,"cy_mm":98.25},{"question":1,"choice":"ب","cx_mm":105,"cy_mm":98.25},{"question":1,"choice":"ج","cx_mm":75,"cy_mm":98.25},{"question":1,"choice":"د","cx_mm":45,"cy_mm":98.25},{"question":2,"choice":"أ","cx_mm":135,"cy_mm":110.75},{"question":2,"choice":"ب","cx_mm":105,"cy_mm":110.75},{"question":2,"choice":"ج","cx_mm":75,"cy_mm":110.75},{"question":2,"choice":"د","cx_mm":45,"cy_mm":110.75},{"question":3,"choice":"أ","cx_mm":135,"cy_mm":123.25},{"question":3,"choice":"ب","cx_mm":105,"cy_mm":123.25},{"question":3,"choice":"ج","cx_mm":75,"cy_mm":123.25},{"question":3,"choice":"د","cx_mm":45,"cy_mm":123.25},{"question":4,"choice":"أ","cx_mm":135,"cy_mm":135.75},{"question":4,"choice":"ب","cx_mm":105,"cy_mm":135.75},{"question":4,"choice":"ج","cx_mm":75,"cy_mm":135.75},{"question":4,"choice":"د","cx_mm":45,"cy_mm":135.75},{"question":5,"choice":"أ","cx_mm":135,"cy_mm":148.25},{"question":5,"choice":"ب","cx_mm":105,"cy_mm":148.25},{"question":5,"choice":"ج","cx_mm":75,"cy_mm":148.25},{"question":5,"choice":"د","cx_mm":45,"cy_mm":148.25},{"question":6,"choice":"أ","cx_mm":135,"cy_mm":160.75},{"question":6,"choice":"ب","cx_mm":105,"cy_mm":160.75},{"question":6,"choice":"ج","cx_mm":75,"cy_mm":160.75},{"question":6,"choice":"د","cx_mm":45,"cy_mm":160.75},{"question":7,"choice":"أ","cx_mm":135,"cy_mm":173.25},{"question":7,"choice":"ب","cx_mm":105,"cy_mm":173.25},{"question":7,"choice":"ج","cx_mm":75,"cy_mm":173.25},{"question":7,"choice":"د","cx_mm":45,"cy_mm":173.25},{"question":8,"choice":"أ","cx_mm":135,"cy_mm":185.75},{"question":8,"choice":"ب","cx_mm":105,"cy_mm":185.75},{"question":8,"choice":"ج","cx_mm":75,"cy_mm":185.75},{"question":8,"choice":"د","cx_mm":45,"cy_mm":185.75},{"question":9,"choice":"أ","cx_mm":135,"cy_mm":198.25},{"question":9,"choice":"ب","cx_mm":105,"cy_mm":198.25},{"question":9,"choice":"ج","cx_mm":75,"cy_mm":198.25},{"question":9,"choice":"د","cx_mm":45,"cy_mm":198.25},{"question":10,"choice":"أ","cx_mm":135,"cy_mm":210.75},{"question":10,"choice":"ب","cx_mm":105,"cy_mm":210.75},{"question":10,"choice":"ج","cx_mm":75,"cy_mm":210.75},{"question":10,"choice":"د","cx_mm":45,"cy_mm":210.75},{"question":11,"choice":"أ","cx_mm":135,"cy_mm":223.25},{"question":11,"choice":"ب","cx_mm":105,"cy_mm":223.25},{"question":11,"choice":"ج","cx_mm":75,"cy_mm":223.25},{"question":11,"choice":"د","cx_mm":45,"cy_mm":223.25},{"question":12,"choice":"أ","cx_mm":135,"cy_mm":235.75},{"question":12,"choice":"ب","cx_mm":105,"cy_mm":235.75},{"question":12,"choice":"ج","cx_mm":75,"cy_mm":235.75},{"question":12,"choice":"د","cx_mm":45,"cy_mm":235.75},{"question":13,"choice":"أ","cx_mm":135,"cy_mm":248.25},{"question":13,"choice":"ب","cx_mm":105,"cy_mm":248.25},{"question":13,"choice":"ج","cx_mm":75,"cy_mm":248.25},{"question":13,"choice":"د","cx_mm":45,"cy_mm":248.25},{"question":14,"choice":"أ","cx_mm":135,"cy_mm":260.75},{"question":14,"choice":"ب","cx_mm":105,"cy_mm":260.75},{"question":14,"choice":"ج","cx_mm":75,"cy_mm":260.75},{"question":14,"choice":"د","cx_mm":45,"cy_mm":260.75}
+ ],
+ key:{1:["ب",2],2:["ج",2],3:["أ",.5],4:["ج",.5],5:["ب",.5],6:["أ",.5],7:["ج",.5],8:["أ",.5],9:["ب",.5],10:["ب",.5],11:["د",.5],12:["أ",.5],13:["ج",.5],14:["د",.5]}
+};
+function imageFromBlob(blob){return new Promise((resolve,reject)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);resolve(im)};im.onerror=()=>{URL.revokeObjectURL(u);reject(new Error("تعذر فتح الصورة"))};im.src=u})}
+function solveLinear(A,b){
+ const n=b.length; A=A.map((r,i)=>r.slice().concat([b[i]]));
+ for(let i=0;i<n;i++){let m=i;for(let j=i+1;j<n;j++)if(Math.abs(A[j][i])>Math.abs(A[m][i]))m=j;
+ if(Math.abs(A[m][i])<1e-10)throw new Error("تعذر حساب تصحيح المنظور");
+ [A[i],A[m]]=[A[m],A[i]];let d=A[i][i];for(let k=i;k<=n;k++)A[i][k]/=d;
+ for(let j=0;j<n;j++)if(j!==i){let f=A[j][i];for(let k=i;k<=n;k++)A[j][k]-=f*A[i][k]}}
+ return A.map(r=>r[n]);
+}
+function homography(src,dst){
+ const A=[],b=[];
+ for(let i=0;i<4;i++){let [x,y]=src[i],[u,v]=dst[i];
+ A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);
+ A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}
+ return solveLinear(A,b).concat([1]);
+}
+function mapPoint(H,x,y){let d=H[6]*x+H[7]*y+1;return [(H[0]*x+H[1]*y+H[2])/d,(H[3]*x+H[4]*y+H[5])/d]}
+function findMarkers(imageData,w,h){
+ const d=imageData.data,scale=Math.min(1,1000/w),sw=Math.round(w*scale),sh=Math.round(h*scale),small=document.createElement("canvas");small.width=sw;small.height=sh;
+ const sx=small.getContext("2d");const tmp=document.createElement("canvas");tmp.width=w;tmp.height=h;tmp.getContext("2d").putImageData(imageData,0,0);sx.drawImage(tmp,0,0,sw,sh);
+ const pix=sx.getImageData(0,0,sw,sh).data,bin=new Uint8Array(sw*sh),seen=new Uint8Array(sw*sh);
+ for(let i=0;i<sw*sh;i++){let k=i*4;let lum=.299*pix[k]+.587*pix[k+1]+.114*pix[k+2];bin[i]=lum<75?1:0}
+ const comps=[];
+ for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){let idx=y*sw+x;if(!bin[idx]||seen[idx])continue;
+ let stack=[idx];seen[idx]=1;let minX=x,maxX=x,minY=y,maxY=y,count=0;
+ while(stack.length){let q=stack.pop(),qx=q%sw,qy=(q/sw)|0;count++;if(qx<minX)minX=qx;if(qx>maxX)maxX=qx;if(qy<minY)minY=qy;if(qy>maxY)maxY=qy;
+ const ns=[q-1,q+1,q-sw,q+sw];for(let z of ns){if(z<0||z>=sw*sh)continue;let zx=z%sw,zy=(z/sw)|0;if(Math.abs(zx-qx)+Math.abs(zy-qy)!==1)continue;if(bin[z]&&!seen[z]){seen[z]=1;stack.push(z)}}}
+ let ww=maxX-minX+1,hh=maxY-minY+1,area=ww*hh,ratio=ww/hh;
+ if(count>80&&area>100&&area<5000&&ratio>.72&&ratio<1.28&&ww>8&&hh>8)comps.push({x:(minX+maxX)/2/scale,y:(minY+maxY)/2/scale,count,area,ww,hh});
+ }
+ // Keep likely corner markers, selecting the most corner-like candidate in each quadrant.
+ const zones=[["tl",0,0],["tr",1,0],["br",1,1],["bl",0,1]],out=[];
+ for(const [name,right,bottom] of zones){let best=null,bestScore=Infinity;
+ for(const c of comps){let nx=c.x/w,ny=c.y/h;if((right?nx<.55:nx>.45)||(bottom?ny<.55:ny>.45))continue;
+ let targetX=right?.925:.075,targetY=bottom?.947:.053;
+ let score=Math.hypot(nx-targetX,ny-targetY)+Math.abs(Math.log(c.ww/c.hh))*.2;
+ if(score<bestScore){bestScore=score;best=c}}
+ if(!best)throw new Error("لم أتمكن من اكتشاف المربع الأسود المرجعي: "+name);
+ out.push([best.x,best.y]);
+ }
+ return out;
+}
+async function readOMR(blob){
+ const im=await imageFromBlob(blob),maxW=1400,scale=Math.min(1,maxW/im.width),sw=Math.round(im.width*scale),sh=Math.round(im.height*scale);
+ const srcCanvas=document.createElement("canvas");srcCanvas.width=sw;srcCanvas.height=sh;
+ const sctx=srcCanvas.getContext("2d",{willReadFrequently:true});sctx.drawImage(im,0,0,sw,sh);
+ const markers=findMarkers(sctx.getImageData(0,0,sw,sh),sw,sh);
+ // Rectify to a canonical A4 canvas so phone-camera aspect ratio cannot distort millimetre coordinates.
+ const cw=900,ch=Math.round(cw*297/210),ppm=cw/210;
+ const dst=[[16*ppm,16*ppm],[194*ppm,16*ppm],[194*ppm,281*ppm],[16*ppm,281*ppm]];
+ const inv=homography(dst,markers);
+ const out=document.createElement("canvas");out.width=cw;out.height=ch;
+ const ox=out.getContext("2d",{willReadFrequently:true}),od=ox.createImageData(cw,ch);
+ const src=sctx.getImageData(0,0,sw,sh).data,odt=od.data;
+ for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){
+  let [sx,sy]=mapPoint(inv,x,y),di=(y*cw+x)*4;
+  if(sx>=0&&sy>=0&&sx<sw-1&&sy<sh-1){let ix=Math.round(sx),iy=Math.round(sy),si=(iy*sw+ix)*4;odt[di]=src[si];odt[di+1]=src[si+1];odt[di+2]=src[si+2];odt[di+3]=255}
+  else{odt[di]=odt[di+1]=odt[di+2]=255;odt[di+3]=255}
+ }
+ ox.putImageData(od,0,0);
+ const gray=ox.getImageData(0,0,cw,ch).data,answers={},review=[],details=[];
+ for(let q=1;q<=14;q++){
+  const vals={};
+  for(const b of OMR.bubbles.filter(z=>z.question===q)){
+   // Sample only the inner core. The printed circle outline lies outside this area
+   // and must never be mistaken for a student's mark.
+   const cx=b.cx_mm*ppm,cy=b.cy_mm*ppm,core=1.55*ppm;
+   let dark=0,total=0,d1=0,d2=0,n1=0,n2=0;
+   for(let yy=Math.max(0,Math.floor(cy-core));yy<Math.min(ch,Math.ceil(cy+core));yy++){
+    for(let xx=Math.max(0,Math.floor(cx-core));xx<Math.min(cw,Math.ceil(cx+core));xx++){
+     const dx=(xx-cx)/ppm,dy=(yy-cy)/ppm;
+     if(dx*dx+dy*dy>1.55*1.55)continue;
+     const k=(yy*cw+xx)*4,lum=.299*gray[k]+.587*gray[k+1]+.114*gray[k+2];
+     const isDark=lum<155;total++;if(isDark)dark++;
+     // Measure both diagonal strokes of an X in the central area only.
+     if(Math.abs(dx-dy)<.38&&Math.abs(dx)>.18){n1++;if(isDark)d1++}
+     if(Math.abs(dx+dy)<.38&&Math.abs(dx)>.18){n2++;if(isDark)d2++}
+    }
+   }
+   const fill=total?dark/total:0;
+   const cross=n1&&n2?Math.min(d1/n1,d2/n2):0;
+   // Filled marks and X marks both produce a strong central response.
+   vals[b.choice]=Math.max(fill*1.65,cross*.85);
+  }
+  const sorted=Object.entries(vals).sort((a,b)=>b[1]-a[1]),top=sorted[0],second=sorted[1];
+  let status="blank",choice=null;
+  if(top[1]>.13&&second[1]>.13){status="multiple"}
+  else if(top[1]>.105&&top[1]-second[1]>.045){choice=top[0];status="read"}
+  else if(top[1]>.055){status="unclear"}
+  answers[q]={choice,status,values:vals};
+  if(status!=="read")review.push(q);
+  const correct=OMR.key[q][0],point=OMR.key[q][1],earned=status==="read"&&choice===correct?point:0;
+  details.push({question:q,choice,correct,point,earned,status});
+ }
+ return {answers,details,review,score:details.reduce((s,x)=>s+x.earned,0),markersFound:true,processedAt:new Date().toISOString()};
+}
+async function renderAll(){
+ let recs=await dbAll(),by=new Map(recs.map((r,i)=>[r.name,r]));
+ let complete=roster.filter(n=>by.get(n)?.front).length;
+ $('countAll').textContent=roster.length;$('countComplete').textContent=complete;$('countMissing').textContent=roster.length-complete;
+ let rows=roster.map((n,i)=>{let r=by.get(n)||{},res=r.omr;
+ let sub=res?`النقطة ${res.score.toFixed(1)} / 10 · ${res.review.length?`مراجعة الأسئلة: ${res.review.join("، ")}`:"لا توجد أسئلة معلّقة"}`:r.front?"لم يُشغّل التصحيح بعد":"لم تُرفع ورقة الإجابة";
+ let cls=res?(res.review.length?"warn":"ok"):r.front?"":"warn";
+ return `<div class="studentrow"><div><b>${String(i+1).padStart(3,'0')} — ${esc(n)}</b><div class="muted">${sub}</div></div><span class="pill ${cls}">${res?"تمت القراءة":r.front?"جاهز للتصحيح":"لا توجد صورة"}</span></div>${res?renderStudentDetail(n,res):""}`}).join('');
+ $('resultList').innerHTML=rows;$('batchList').innerHTML=rows;
+ let summaryRows=roster.map((n,i)=>{let r=by.get(n)||{},res=r.omr;let status=res?.error?'تعذرت القراءة':res?`${res.score.toFixed(1)} / 10`:r.front?'لم يُصحح':'لم تُرفع الورقة';return `<tr><td>${i+1}</td><td>${esc(n)}</td><td>${status}</td><td>${res?.review?.length?res.review.join('، '):'—'}</td></tr>`}).join('');
+ $('printSummary').innerHTML=`<h2>نتائج تصحيح أوراق التلاميذ</h2><table><thead><tr><th>رقم</th><th>اسم التلميذ</th><th>النقطة</th><th>أسئلة تحتاج إلى مراجعة</th></tr></thead><tbody>${summaryRows}</tbody></table>`;
+}
+function renderStudentDetail(name,res){
+ const trs=res.details.map(d=>`<tr class="${d.status==="read"?"":"reviewrow"}"><td>${d.question}</td><td>${d.choice||"—"}</td><td>${d.correct}</td><td>${d.earned.toFixed(1)} / ${d.point}</td><td>${d.status==="read"?(d.choice===d.correct?"صحيح":"خطأ"):d.status==="multiple"?"اختيار متعدد":d.status==="blank"?"فارغ":"غير واضح"}</td></tr>`).join("");
+ return `<details style="margin:8px 0 16px"><summary>تفاصيل التصحيح والأسئلة غير المحسومة</summary>${res.error?`<p class="pill bad">تعذرت قراءة الورقة: ${esc(res.error)}</p>`:''}<div class="score">${res.score.toFixed(1)} / 10</div><div style="overflow:auto"><table><thead><tr><th>السؤال</th><th>إجابة التلميذ</th><th>الصحيحة</th><th>النقطة</th><th>الحالة</th></tr></thead><tbody>${trs}</tbody></table></div></details>`;
+}
+$('startCorrection').textContent='تصحيح';
+$('startCorrection').onclick=async()=>{
+ let recs=await dbAll(),by=new Map(recs.map(r=>[r.name,r]));
+ const available=roster.filter(n=>by.get(n)?.front);
+ const missing=roster.filter(n=>!by.get(n)?.front);
+ if(!available.length){$('batchMessage').textContent='لا توجد أوراق إجابة مصورة بعد. أضف صورة الوجه الذي يحتوي على ورقة OMR لكل تلميذ.';return}
+ $('startCorrection').disabled=true;
+ $('batchMessage').textContent=`جارٍ تصحيح ${available.length} ورقة…`;
+ let ok=0,failed=[];
+ for(const name of available){
+  let r=by.get(name);
+  try{
+   r.omr=await readOMR(r.front);
+   r.omr.error=null;
+   await dbSet(String(roster.indexOf(name)),r);ok++;
+  }catch(e){
+   failed.push(name+": "+e.message);
+   r.omr={error:e.message,score:0,review:Array.from({length:14},(_,i)=>i+1),details:[]};
+   await dbSet(String(roster.indexOf(name)),r);
+  }
+ }
+ $('batchMessage').textContent=`انتهى التصحيح: ${ok} ورقة قُرئت، ${failed.length} تعذرت قراءتها، و${missing.length} دون صورة. ${failed.slice(0,2).join(" | ")}`;
+ $('startCorrection').disabled=false;
+ await renderAll();
+ document.querySelector('[data-tab=results]').click();
+};
+$('printReport').onclick=()=>{
+ const results=$('results');
+ if(results.classList.contains('hidden')){
+  alert('افتح تبويب النتائج أولاً، ثم اضغط طباعة التقرير.');
+  return;
+ }
+ try{window.focus();window.print();}
+ catch(e){alert('تعذر فتح نافذة الطباعة من هذا المتصفح. جرّب قائمة المتصفح ثم مشاركة أو طباعة.\\n'+e.message)}
+};
+$('exportCsv').onclick=async()=>{
+ let recs=await dbAll(),by=new Map(recs.map(r=>[r.name,r]));
+ let rows=[["رقم","اسم التلميذ","النقطة /10",...Array.from({length:14},(_,i)=>`س${i+1}`),"أسئلة المراجعة"]];
+ roster.forEach((n,i)=>{let r=by.get(n)||{},res=r.omr;rows.push([i+1,n,res&&!res.error?res.score.toFixed(1):"",...Array.from({length:14},(_,j)=>res?.details?.[j]?.choice||""),res?.review?.join("، ")||""])});
+ let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(',')).join('\n');
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='نتائج_تصحيح_التلاميذ.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+ };
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>{x.classList.remove('active');x.classList.add('secondary')});b.classList.add('active');b.classList.remove('secondary');['entry','batch','results','settings'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));renderAll()});
+$('roster').value=roster.join('\n');renderKey();renderSelect();renderAll();
+</script></body></html>
