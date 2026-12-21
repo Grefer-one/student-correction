@@ -1,0 +1,366 @@
+{
+ "page_mm": [
+  210,
+  297
+ ],
+ "origin": "top-left",
+ "marker_size_mm": 8,
+ "marker_centers_mm": {
+  "top_left": [
+   16,
+   16
+  ],
+  "top_right": [
+   194,
+   16
+  ],
+  "bottom_left": [
+   16,
+   281
+  ],
+  "bottom_right": [
+   194,
+   281
+  ]
+ },
+ "bubble_outer_diameter_mm": 7,
+ "bubble_line_mm": 0.45,
+ "bubbles": [
+  {
+   "question": 1,
+   "choice": "أ",
+   "cx_mm": 135,
+   "cy_mm": 98.25
+  },
+  {
+   "question": 1,
+   "choice": "ب",
+   "cx_mm": 105,
+   "cy_mm": 98.25
+  },
+  {
+   "question": 1,
+   "choice": "ج",
+   "cx_mm": 75,
+   "cy_mm": 98.25
+  },
+  {
+   "question": 1,
+   "choice": "د",
+   "cx_mm": 45,
+   "cy_mm": 98.25
+  },
+  {
+   "question": 2,
+   "choice": "أ",
+   "cx_mm": 135,
+   "cy_mm": 110.75
+  },
+  {
+   "question": 2,
+   "choice": "ب",
+   "cx_mm": 105,
+   "cy_mm": 110.75
+  },
+  {
+   "question": 2,
+   "choice": "ج",
+   "cx_mm": 75,
+   "cy_mm": 110.75
+  },
+  {
+   "question": 2,
+   "choice": "د",
+   "cx_mm": 45,
+   "cy_mm": 110.75
+  },
+  {
+   "question": 3,
+   "choice": "أ",
+   "cx_mm": 135,
+   "cy_mm": 123.25
+  },
+  {
+   "question": 3,
+   "choice": "ب",
+   "cx_mm": 105,
+   "cy_mm": 123.25
+  },
+  {
+   "question": 3,
+   "choice": "ج",
+   "cx_mm": 75,
+   "cy_mm": 123.25
+  },
+  {
+   "question": 3,
+   "choice": "د",
+   "cx_mm": 45,
+   "cy_mm": 123.25
+  },
+  {
+   "question": 4,
+   "choice": "أ",
+   "cx_mm": 135,
+   "cy_mm": 135.75
+  },
+  {
+   "question": 4,
+   "choice": "ب",
+   "cx_mm": 105,
+   "cy_mm": 135.75
+  },
+  {
+   "question": 4,
+   "choice": "ج",
+   "cx_mm": 75,
+   "cy_mm": 135.75
+  },
+  {
+   "question": 4,
+   "choice": "د",
+   "cx_mm": 45,
+   "cy_mm": 135.75
+  },
+  {
+   "question": 5,
+   "choice": "أ",
+   "cx_mm": 135,
+   "cy_mm": 148.25
+  },
+  {
+   "question": 5,
+   "choice": "ب",
+   "cx_mm": 105,
+   "cy_mm": 148.25
+  },
+  {
+   "question": 5,
+   "choice": "ج",
+   "cx_mm": 75,
+   "cy_mm": 148.25
+  },
+  {
+   "question": 5,
+   "choice": "د",
+   "cx_mm": 45,
+   "cy_mm": 148.25
+  },
+  {
+   "question": 6,
+   "choice": "أ",
+   "cx_mm": 135,
+   "cy_mm": 160.75
+  },
+  {
+   "question": 6,
+   "choice": "ب",
+   "cx_mm": 105,
+   "cy_mm": 160.75
+  },
+  {
+   "question": 6,
+   "choice": "ج",
+   "cx_mm": 75,
+   "cy_mm": 160.75
+  },
+  {
+   "question": 6,
+   "choice": "د",
+   "cx_mm": 45,
+   "cy_mm": 160.75
+  },
+  {
+   "question": 7,
+   "choice": "أ",
+   "cx_mm": 135,
+   "cy_mm": 173.25
+  },
+  {
+   "question": 7,
+   "choice": "ب",
+   "cx_mm": 105,
+   "cy_mm": 173.25
+  },
+  {
+   "question": 7,
+   "choice": "ج",
+   "cx_mm": 75,
+   "cy_mm": 173.25
+  },
+  {
+   "question": 7,
+   "choice": "د",
+   "cx_mm": 45,
+   "cy_mm": 173.25
+  },
+  {
+   "question": 8,
+   "choice": "أ",
+   "cx_mm": 135,
+   "cy_mm": 185.75
+  },
+  {
+   "question": 8,
+   "choice": "ب",
+   "cx_mm": 105,
+   "cy_mm": 185.75
+  },
+  {
+   "question": 8,
+   "choice": "ج",
+   "cx_mm": 75,
+   "cy_mm": 185.75
+  },
+  {
+   "question": 8,
+   "choice": "د",
+   "cx_mm": 45,
+   "cy_mm": 185.75
+  },
+  {
+   "question": 9,
+   "choice": "أ",
+   "cx_mm": 135,
+   "cy_mm": 198.25
+  },
+  {
+   "question": 9,
+   "choice": "ب",
+   "cx_mm": 105,
+   "cy_mm": 198.25
+  },
+  {
+   "question": 9,
+   "choice": "ج",
+   "cx_mm": 75,
+   "cy_mm": 198.25
+  },
+  {
+   "question": 9,
+   "choice": "د",
+   "cx_mm": 45,
+   "cy_mm": 198.25
+  },
+  {
+   "question": 10,
+   "choice": "أ",
+   "cx_mm": 135,
+   "cy_mm": 210.75
+  },
+  {
+   "question": 10,
+   "choice": "ب",
+   "cx_mm": 105,
+   "cy_mm": 210.75
+  },
+  {
+   "question": 10,
+   "choice": "ج",
+   "cx_mm": 75,
+   "cy_mm": 210.75
+  },
+  {
+   "question": 10,
+   "choice": "د",
+   "cx_mm": 45,
+   "cy_mm": 210.75
+  },
+  {
+   "question": 11,
+   "choice": "أ",
+   "cx_mm": 135,
+   "cy_mm": 223.25
+  },
+  {
+   "question": 11,
+   "choice": "ب",
+   "cx_mm": 105,
+   "cy_mm": 223.25
+  },
+  {
+   "question": 11,
+   "choice": "ج",
+   "cx_mm": 75,
+   "cy_mm": 223.25
+  },
+  {
+   "question": 11,
+   "choice": "د",
+   "cx_mm": 45,
+   "cy_mm": 223.25
+  },
+  {
+   "question": 12,
+   "choice": "أ",
+   "cx_mm": 135,
+   "cy_mm": 235.75
+  },
+  {
+   "question": 12,
+   "choice": "ب",
+   "cx_mm": 105,
+   "cy_mm": 235.75
+  },
+  {
+   "question": 12,
+   "choice": "ج",
+   "cx_mm": 75,
+   "cy_mm": 235.75
+  },
+  {
+   "question": 12,
+   "choice": "د",
+   "cx_mm": 45,
+   "cy_mm": 235.75
+  },
+  {
+   "question": 13,
+   "choice": "أ",
+   "cx_mm": 135,
+   "cy_mm": 248.25
+  },
+  {
+   "question": 13,
+   "choice": "ب",
+   "cx_mm": 105,
+   "cy_mm": 248.25
+  },
+  {
+   "question": 13,
+   "choice": "ج",
+   "cx_mm": 75,
+   "cy_mm": 248.25
+  },
+  {
+   "question": 13,
+   "choice": "د",
+   "cx_mm": 45,
+   "cy_mm": 248.25
+  },
+  {
+   "question": 14,
+   "choice": "أ",
+   "cx_mm": 135,
+   "cy_mm": 260.75
+  },
+  {
+   "question": 14,
+   "choice": "ب",
+   "cx_mm": 105,
+   "cy_mm": 260.75
+  },
+  {
+   "question": 14,
+   "choice": "ج",
+   "cx_mm": 75,
+   "cy_mm": 260.75
+  },
+  {
+   "question": 14,
+   "choice": "د",
+   "cx_mm": 45,
+   "cy_mm": 260.75
+  }
+ ]
+}
