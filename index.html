@@ -246,7 +246,11 @@ async function readOMR(blob){
  function inkAt(x,y){
   if(x<0||y<0||x>=cw||y>=ch)return false;
   const k=(Math.round(y)*cw+Math.round(x))*4,r=gray[k],g=gray[k+1],bl=gray[k+2];
-  return (.299*r+.587*g+.114*bl)<150 || (r>g*1.22 && r>bl*1.12 && r>75);
+  const lum=.299*r+.587*g+.114*bl;
+  const max=Math.max(r,g,bl),min=Math.min(r,g,bl),sat=max-min;
+  // Detect dark graphite/ink and visible chromatic marks of ANY hue.
+  // Saturation is measured independently of hue so red, blue, green and other pens count.
+  return lum<178 || (sat>24 && max<248 && lum<242);
  }
  function refineCenter(b){
   const bx=b.cx_mm*ppm,by=b.cy_mm*ppm,step=.35*ppm,range=2.1*ppm;
@@ -272,7 +276,9 @@ async function readOMR(blob){
      const dx=(xx-cx)/ppm,dy=(yy-cy)/ppm;
      if(dx*dx+dy*dy>1.48*1.48)continue;
      const k=(yy*cw+xx)*4,r=gray[k],g=gray[k+1],bl=gray[k+2],lum=.299*r+.587*g+.114*bl;
-     const isInk=lum<150 || (r>g*1.22 && r>bl*1.12 && r>75);
+     const max=Math.max(r,g,bl),min=Math.min(r,g,bl),sat=max-min;
+     // Hue-independent mark detection: dark ink or a visibly coloured pen stroke.
+     const isInk=lum<178 || (sat>24 && max<248 && lum<242);
      total++;if(isInk)ink++;
      // Count ink along both diagonals; X marks need evidence on both strokes.
      if(Math.abs(dx-dy)<.34 && Math.abs(dx)>.22){n1++;if(isInk)d1++}
@@ -281,20 +287,23 @@ async function readOMR(blob){
    }
    const fill=total?ink/total:0;
    const cross=n1&&n2?Math.min(d1/n1,d2/n2):0;
-   vals[b.choice]=Math.max(fill*1.9,cross*.82);
+   // Combine overall mark coverage with evidence of two crossing strokes.
+   // A single clear diagonal/partial stroke also contributes, but less strongly.
+   const diagonal=Math.max(n1?d1/n1:0,n2?d2/n2:0);
+   vals[b.choice]=Math.max(fill*2.15,cross*1.05,diagonal*.52);
   }
   const sorted=Object.entries(vals).sort((a,b)=>b[1]-a[1]),top=sorted[0],second=sorted[1];
   let status="blank",choice=null;
   // Require a clear dominant mark. Similar responses in two bubbles are ambiguous.
-  if(top[1]>.14 && second[1]>.14 && second[1]>top[1]*.68){status="multiple"}
-  else if(top[1]>.14 && top[1]-second[1]>.055){choice=top[0];status="read"}
-  else if(top[1]>.065){status="unclear"}
+  if(top[1]>.24 && second[1]>.24 && second[1]>top[1]*.72){status="multiple"}
+  else if(top[1]>.105 && top[1]-second[1]>.045){choice=top[0];status="read"}
+  else if(top[1]>.045){status="unclear"}
   answers[q]={choice,status,values:vals};
   if(status!=="read")review.push(q);
   const correct=OMR.key[q][0],point=OMR.key[q][1],earned=status==="read"&&choice===correct?point:0;
   details.push({question:q,choice,correct,point,earned,status});
  }
- return {answers,details,review,score:details.reduce((s,x)=>s+x.earned,0),markersFound:true,processedAt:new Date().toISOString()};
+ return {answers,details,review,score:details.reduce((s,x)=>s+x.earned,0),markersFound:true,processedAt:new Date().toISOString(),readerVersion:"color-independent-v2"};
 }
 async function renderAll(){
  let recs=await dbAll(),by=new Map(recs.map((r,i)=>[r.name,r]));
